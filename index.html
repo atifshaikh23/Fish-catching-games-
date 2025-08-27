@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Fish Catching Game</title>
+	<style>
+		body {
+			background: #87ceeb;
+			margin: 0;
+			font-family: Arial, sans-serif;
+			overflow: hidden;
+		}
+		#gameArea {
+			position: relative;
+			width: 100vw;
+			height: 100vh;
+			background: linear-gradient(to top, #1e90ff 80%, #87ceeb 100%);
+			overflow: hidden;
+		}
+		.fish {
+			position: absolute;
+			width: 80px;
+			height: 40px;
+			cursor: pointer;
+			transition: transform 0.5s;
+		}
+		#score {
+			position: absolute;
+			top: 20px;
+			left: 20px;
+			color: #fff;
+			font-size: 2em;
+			text-shadow: 2px 2px 4px #000;
+		}
+		#startBtn {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			padding: 20px 40px;
+			font-size: 2em;
+			background: #ff9800;
+			color: #fff;
+			border: none;
+			border-radius: 10px;
+			cursor: pointer;
+			box-shadow: 2px 2px 10px #0005;
+		}
+		#timer {
+			position: absolute;
+			top: 20px;
+			right: 20px;
+			color: #fff;
+			font-size: 2em;
+			text-shadow: 2px 2px 4px #000;
+		}
+		#gameOver {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			color: #fff;
+			font-size: 3em;
+			text-shadow: 2px 2px 8px #000;
+			display: none;
+		}
+	</style>
+</head>
+<body>
+	<div id="gameArea">
+		<div id="score">Score: 0</div>
+		<div id="timer">Time: 30</div>
+		<button id="startBtn">Start Game</button>
+		<div id="gameOver"></div>
+	</div>
+	<script>
+		const gameArea = document.getElementById('gameArea');
+		const scoreDisplay = document.getElementById('score');
+		const timerDisplay = document.getElementById('timer');
+		const startBtn = document.getElementById('startBtn');
+		const gameOverDisplay = document.getElementById('gameOver');
+		let score = 0;
+		let timeLeft = 30;
+		let fishInterval, timerInterval;
+		let gameActive = false;
+
+		function randomY() {
+			return Math.random() * (window.innerHeight - 60) + 10;
+		}
+
+		function createFish() {
+			const fish = document.createElement('img');
+			fish.src = 'https://pngimg.com/uploads/fish/fish_PNG25164.png';
+			fish.className = 'fish';
+			fish.style.top = randomY() + 'px';
+			fish.style.left = '-100px';
+			fish.style.transform = 'scaleX(1)';
+			gameArea.appendChild(fish);
+
+			let speed = Math.random() * 2 + 2;
+			let pos = -100;
+			const moveFish = setInterval(() => {
+				if (!gameActive) {
+					clearInterval(moveFish);
+					if (fish.parentNode) fish.parentNode.removeChild(fish);
+					return;
+				}
+				pos += speed;
+				fish.style.left = pos + 'px';
+				if (pos > window.innerWidth) {
+					clearInterval(moveFish);
+					if (fish.parentNode) fish.parentNode.removeChild(fish);
+				}
+			}, 16);
+
+			fish.onclick = () => {
+				if (!gameActive) return;
+				score++;
+				scoreDisplay.textContent = 'Score: ' + score;
+				fish.style.transform = 'scaleX(-1) scale(1.2)';
+				setTimeout(() => {
+					if (fish.parentNode) fish.parentNode.removeChild(fish);
+				}, 100);
+			};
+		}
+
+		function startGame() {
+			score = 0;
+			timeLeft = 30;
+			scoreDisplay.textContent = 'Score: 0';
+			timerDisplay.textContent = 'Time: 30';
+			gameOverDisplay.style.display = 'none';
+			startBtn.style.display = 'none';
+			gameActive = true;
+
+			fishInterval = setInterval(createFish, 700);
+			timerInterval = setInterval(() => {
+				timeLeft--;
+				timerDisplay.textContent = 'Time: ' + timeLeft;
+				if (timeLeft <= 0) endGame();
+			}, 1000);
+		}
+
+		function endGame() {
+			gameActive = false;
+			clearInterval(fishInterval);
+			clearInterval(timerInterval);
+			document.querySelectorAll('.fish').forEach(f => f.remove());
+			gameOverDisplay.textContent = 'Game Over!\nYour Score: ' + score;
+			gameOverDisplay.style.display = 'block';
+			startBtn.style.display = 'block';
+		}
+
+		startBtn.onclick = startGame;
+	</script>
+</body>
+</html>
